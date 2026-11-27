@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRAM Lab — Telegram Demo</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--blue:#087cff;--panel:#191919;--muted:#a2a2a2}*{box-sizing:border-box}body{margin:0;background:#000;color:#f8f8f8;font-family:system-ui,Arial,sans-serif;max-width:720px;margin:auto;padding:14px 16px 105px}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;font-size:23px;font-weight:750}header button{color:#fff;background:none;border:0;font-size:24px}
+.demoTag{font-size:10px;letter-spacing:1.2px;color:#8fbfff;background:#12233c;border:1px solid #203e65;border-radius:8px;padding:5px 8px}
+.balances{display:grid;gap:12px;margin:18px 0}.balance{background:var(--panel);border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px}.coin{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;font-size:25px;background:#249fe8}.coin.gold{background:linear-gradient(145deg,#ffed75,#d89b00);color:#755100}.balance .meta{flex:1}.meta small{display:block;font-size:16px;color:#eee;margin-bottom:4px}.meta b{font-size:19px}.blueBtn{border:0;background:var(--blue);color:white;border-radius:12px;width:66px;height:58px;font-size:24px}
+#home{text-align:center}.spinner{width:min(68vw,320px);aspect-ratio:1;margin:42px auto 34px;position:relative;border-radius:50%;background:conic-gradient(#0075c9,#31c6f2,#0084d8,#27b4eb,#0075c9);animation:spin 13s linear infinite;filter:drop-shadow(0 0 18px #0589df30)}
+.spinner:before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(#16a6e7 0 25deg,#000 25deg 29deg,#0a7ed0 29deg 50deg,#000 50deg 54deg);mask:radial-gradient(circle,transparent 0 31%,black 34% 72%,transparent 74%)}
+.spinner:after{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border:8px solid #000;border-radius:50%;background:#239ce6;display:grid;place-items:center;font-size:26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.amount{font-family:ui-monospace,monospace;direction:ltr;white-space:nowrap;font-size:clamp(21px,5.8vw,34px);margin:5px 0 12px}.rate{font-size:20px;margin-bottom:25px}.buttons{display:flex;gap:12px}.big{flex:1;background:var(--blue);color:white;border:0;border-radius:18px;padding:20px 5px;font-size:21px;font-weight:700}
+.tabs{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(calc(100% - 26px),690px);background:#191919;border-radius:25px;display:flex;justify-content:space-around;padding:8px 4px;z-index:5}.tabs button{border:0;background:none;color:white;border-radius:19px;min-width:58px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}.tabs button.active{background:#050505;color:#1689ed}.tabs .icon{font-size:24px}
+.page{display:none;background:#171717;border-radius:20px;padding:18px;margin-top:18px}.page.show{display:block}.page h2{margin:0 0 14px}.item{background:#242424;border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.page button:not(.tabs button){border:0;background:var(--blue);color:#fff;border-radius:12px;padding:11px 14px;font-size:15px}.page button:disabled{background:#444;color:#aaa}.sub{font-size:12px;color:var(--muted);line-height:1.5}.mission{display:block}.mission p{margin:0 0 12px}.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#252525;border:1px solid #333;border-radius:12px;padding:11px 15px;display:none;z-index:10;max-width:90%;text-align:center}
+</style></head>
+<body>
+<div class="toast" id="toast"></div>
+<header><button onclick="showToast('Demo menu only')">×</button><span>GRAM Lab</span><span class="demoTag">TELEGRAM DEMO</span></header>
+<div class="balances">
+<div class="balance"><div class="coin">✦</div><div class="meta"><small>Demo balance</small><b><span id="balTop">0.02840000</span> GRAM</b></div><button class="blueBtn" onclick="switchPage('wallet')">▣</button></div>
+<div class="balance"><div class="coin gold">△</div><div class="meta"><small>Demo points</small><b id="pointsTop">160 NOT</b></div><button class="blueBtn" onclick="switchPage('wallet')">▣</button></div></div>
+<section id="home">
+<div class="spinner"></div><div class="amount" id="mined">0.0000000000 GRAM</div><div class="rate">ⓘ <b id="speed">7.5 GH/s</b> ⚡</div>
+<div class="buttons"><button class="big" onclick="claim()">▤ &nbsp;Claim</button><button class="big" onclick="boost()">⏫ &nbsp;Boost</button></div>
+<p class="sub">Simulation only • no real mining, tokens, wallet, or withdrawal</p></section>
+<section class="page" id="wallet"><h2>Wallet · Demo</h2><div class="item">Demo GRAM balance <b id="walletBal">0.0284</b></div><div class="item">Demo points <b>160 NOT</b></div><p class="sub">No wallet connection or transfers are enabled. Values are fictional and for interface practice.</p><button onclick="showToast('Transfers are disabled in this demo')">Send (disabled)</button></section>
+<section class="page" id="friends"><h2>Friends · Demo</h2><p>Practice referral screen; no actual invite links are generated.</p><div class="item">Sample code <b>LAB-0001</b><button onclick="copyInvite()">Copy</button></div><div class="item">Simulated invite count <b id="inviteCount">0</b></div><button onclick="simulateInvite()">Add simulated invite</button></section>
+<section class="page" id="missions"><h2>Missions</h2><div class="item mission"><div><p>Claim once</p><small class="sub">Reward: +20 demo points</small></div><button id="task1" onclick="finishTask(1)">Claim</button></div><div class="item mission"><div><p>Try Boost</p><small class="sub">Reward: +20 demo points</small></div><button id="task2" onclick="finishTask(2)">Claim</button></div><div class="item mission"><div><p>Visit Friends tab</p><small class="sub">Reward: +20 demo points</small></div><button id="task3" onclick="finishTask(3)">Claim</button></div></section>
+<section class="page" id="more"><h2>More</h2><div class="item">App version <b>Demo 1.1</b></div><div class="item">Mode <b>Local simulation</b></div><p class="sub">This project is a learning prototype. It does not represent or imitate a real token issuer.</p><button onclick="resetAll()">Reset demo</button></section>
+<nav class="tabs"><button data-page="wallet" onclick="switchPage('wallet')"><span class="icon">▣</span>Wallet</button><button data-page="friends" onclick="switchPage('friends')"><span class="icon">♟♟</span>Friends</button><button data-page="home" class="active" onclick="switchPage('home')"><span class="icon">◉</span>Home</button><button data-page="missions" onclick="switchPage('missions')"><span class="icon">◎</span>Missions</button><button data-page="more" onclick="switchPage('more')"><span class="icon">☷</span>More</button></nav>
+<script>
+const defaults={mined:0,rate:7.5,claims:0,invites:0,points:160,done:[]};let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem('gramLabDemo')||'{}')}}catch(e){state={...defaults}}
+function save(){try{localStorage.setItem('gramLabDemo',JSON.stringify(state))}catch(e){}}
+function render(){document.getElementById('mined').textContent=state.mined.toFixed(10)+' GRAM';document.getElementById('speed').textContent=state.rate.toFixed(1)+' GH/s';let b=(.0284+state.mined).toFixed(8);document.getElementById('balTop').textContent=b;document.getElementById('walletBal').textContent=b;document.getElementById('pointsTop').textContent=state.points+' NOT';document.getElementById('inviteCount').textContent=state.invites;for(let i=1;i<=3;i++){let btn=document.getElementById('task'+i);if(btn){btn.disabled=state.done.includes(i);btn.textContent=btn.disabled?'Done':'Claim'}}}
+function showToast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2000)}
+function claim(){state.mined+=0.00001;state.claims++;save();render();showToast('Claimed +0.00001 demo GRAM')}
+function boost(){state.rate+=1.5;state.mined+=0.000002;save();render();showToast('Demo boost level increased')}
+function switchPage(id){document.getElementById('home').style.display=id==='home'?'block':'none';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='friends')state.visitedFriends=true;save()}
+function simulateInvite(){state.invites++;state.points+=10;save();render();showToast('+10 fictional points')}
+function copyInvite(){if(navigator.clipboard){navigator.clipboard.writeText('LAB-0001').then(()=>showToast('Demo code copied')).catch(()=>showToast('Code: LAB-0001'))}else showToast('Demo code: LAB-0001')}
+function finishTask(n){if(state.done.includes(n))return;state.done.push(n);state.points+=20;save();render();showToast('Mission reward: +20 demo points')}
+function resetAll(){state={...defaults,done:[]};save();render();showToast('Demo reset')}
+setInterval(()=>{state.mined+=state.rate*0.000000001;save();render()},1000);render();
+// Telegram Mini App integration: safe UI-only calls
+try {
+ const tg=window.Telegram?.WebApp;
+ if(tg){tg.ready();tg.expand();tg.setHeaderColor('#000000');tg.setBackgroundColor('#000000');
+  tg.BackButton.onClick(()=>switchPage('home'));
+  tg.BackButton.show();
+ }
+}catch(e){}
+</script></body></html>
