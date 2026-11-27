@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#081426">
+<title>GRAM Lab — Demo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#071426;--panel:#10243d;--panel2:#142d4b;--line:#244567;--blue:#4b9cff;--cyan:#58d9f5;--mint:#67e6bb;--muted:#9eb4ce;--white:#f4f8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173e68 0,#0a1b31 42%,var(--bg) 78%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:18px 14px 90px}
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 18px}.brand{font-size:23px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--cyan)}.pill{font-size:11px;color:#b8d5f2;border:1px solid #31577d;border-radius:20px;padding:6px 10px;background:#102a46}
+.card{background:linear-gradient(145deg,rgba(22,48,77,.97),rgba(12,31,53,.97));border:1px solid var(--line);border-radius:21px;padding:18px;margin:13px 0;box-shadow:0 12px 32px #020a1670}
+.muted{color:var(--muted);font-size:13px}.center{text-align:center}.balance{font-size:37px;font-weight:850;letter-spacing:-1px;margin:5px 0;color:var(--mint)}.ring{width:190px;height:190px;border-radius:50%;margin:18px auto 12px;display:grid;place-items:center;background:conic-gradient(from 0deg,var(--cyan),var(--blue),#8d7cff,var(--cyan));box-shadow:0 0 34px #379dff55;position:relative;animation:spin 14s linear infinite}.ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#1a3d61,#0b1d33 70%);border:1px solid #3976a4}.ring-inner{position:relative;z-index:1;animation:unspin 14s linear infinite}.orb{font-size:35px}.ring-label{font-size:12px;color:#b9d4ed;margin-top:4px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stat{background:#0a1d32;border:1px solid #244361;border-radius:14px;padding:12px;flex:1}.stat strong{display:block;font-size:19px;margin-top:4px}
+button{border:0;border-radius:13px;padding:13px 15px;background:linear-gradient(100deg,#53d9bd,#50a9ff);color:#071a2c;font-weight:800;font-size:15px;width:100%;cursor:pointer;margin-top:10px}button.secondary{background:#1b3c5e;color:#dceeff;border:1px solid #37628a}button:disabled{opacity:.5;cursor:default}
+input{width:100%;padding:12px;border-radius:11px;border:1px solid #315477;background:#091a2e;color:white;margin-top:9px}.section{display:none}.section.active{display:block}.tabs{position:fixed;bottom:0;left:0;right:0;background:#08182beF;border-top:1px solid #244361;display:flex;justify-content:center;gap:4px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs button{width:auto;flex:1;max-width:105px;margin:0;padding:9px 3px;background:transparent;color:#9fb8d2;font-size:11px;border:0}.tabs button.active{background:#183b5e;color:#73dfff;border-radius:12px}.tabs span{display:block;font-size:18px;margin-bottom:2px}.item{padding:11px 0;border-bottom:1px solid #27445f}.item:last-child{border:0}.status{margin:12px 2px;min-height:18px;font-size:12px;color:var(--muted)}.error{color:#ff9d9d}.ok{color:#79e7bb}.note{font-size:11px;line-height:1.5;color:#8fa9c4;text-align:center;margin:14px 4px}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">✦ GRAM <span>Lab</span></div><div class="pill">SIMULATION</div></header>
+
+<section id="home" class="section active">
+ <div class="card center">
+  <div class="muted">YOUR DEMO POINTS</div>
+  <div class="balance" id="balance">—</div>
+  <div class="ring"><div class="ring-inner"><div class="orb">✦</div><div class="ring-label">GRAM LAB</div></div></div>
+  <div class="muted" id="who">Connecting…</div>
+  <button id="claim">Collect +5 demo points</button>
+  <div class="muted" id="claimMsg"></div>
+ </div>
+ <div class="row">
+  <div class="stat"><div class="muted">Invited friends</div><strong id="friendStat">—</strong></div>
+  <div class="stat"><div class="muted">Activity records</div><strong id="activityStat">—</strong></div>
+ </div>
+</section>
+
+<section id="friends" class="section">
+ <div class="card"><h2>👥 Invite friends</h2><div class="muted">Your personal demo invite link</div><input id="invite" readonly value="Loading…"><button id="copy">Copy invite link</button><div id="refCount" class="muted" style="margin-top:12px">Invited friends: —</div><div id="referrals" style="margin-top:8px"></div></div>
+</section>
+
+<section id="missions" class="section">
+ <div class="card"><h2>🎯 Demo mission</h2><div class="item"><div class="row"><strong>Open GRAM Lab</strong><span class="pill">+5 points</span></div><div class="muted">A sample mission for testing the interface.</div></div><button id="missionClaim">Claim demo points</button><div class="muted" id="missionMsg"></div></div>
+</section>
+
+<section id="activity" class="section">
+ <div class="card"><h2>📜 Recent activity</h2><div id="history" class="muted">Loading…</div></div>
+</section>
+
+<div class="status" id="status"></div>
+<div class="note">Demo project only. Points have no cash or cryptocurrency value. No real mining, wallet, transfers, or withdrawals.</div>
+</main>
+<nav class="tabs">
+ <button class="active" data-tab="home"><span>⌂</span>Home</button>
+ <button data-tab="friends"><span>♧</span>Friends</button>
+ <button data-tab="missions"><span>◎</span>Missions</button>
+ <button data-tab="activity"><span>◷</span>Activity</button>
+</nav>
+<script>
+const API_BASE = "https://gram-lab-backend.onrender.com";
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const initData = tg?.initData || "";
+let loaded = false;
+async function api(path, body){
+ const response = await fetch(API_BASE + path, {
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(body)
+ });
+ const data = await response.json();
+ if(!response.ok) throw new Error(data.detail || "Request failed");
+ return data;
+}
+function message(id,text,isError=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className=isError?"error":"ok";
+}
+function showError(error){
+ document.getElementById("status").textContent=error.message;
+ document.getElementById("status").className="status error";
+}
+function render(data){
+ document.getElementById("balance").textContent=(data.balance ?? 0)+" pts";
+ document.getElementById("who").textContent="Hello, "+(data.user?.name || "Telegram user");
+ document.getElementById("invite").value=data.invite_link || "";
+ document.getElementById("refCount").textContent="Invited friends: "+(data.referral_count ?? 0);
+ document.getElementById("friendStat").textContent=data.referral_count ?? 0;
+ const referrals=Array.isArray(data.referrals)?data.referrals:[];
+ document.getElementById("referrals").innerHTML=referrals.length
+  ? referrals.map(x=>'<div class="item">👤 '+escapeText(x.first_name||x.username||"Telegram user")+'</div>').join("")
+  : '<div class="muted">No invited friends yet.</div>';
+ const history=Array.isArray(data.history)?data.history:[];
+ document.getElementById("activityStat").textContent=history.length;
+ document.getElementById("history").innerHTML=history.length
+  ? history.map(x=>'<div class="item">'+escapeText(x.reason||"Demo activity")+' · '+(x.amount>0?"+":"")+(x.amount||0)+' pts</div>').join("")
+  : "No activity yet.";
+}
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function load(){
+ if(!initData){
+  document.getElementById("who").textContent="Open this demo from its Telegram Mini App button.";
+  showError(new Error("Telegram preview authentication is unavailable in a normal browser."));
+  return;
+ }
+ try{
+  const data=await api("/api/me",{initData});
+  render(data); loaded=true;
+ }catch(error){showError(error);}
+}
+async function claim(){
+ if(!initData){message("claimMsg","Open from Telegram to test this demo.",true);return;}
+ const buttons=[document.getElementById("claim"),document.getElementById("missionClaim")];
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  await api("/api/claim",{initData,mission:"daily_demo"});
+  const data=await api("/api/me",{initData});
+  render(data);
+  message("claimMsg","Demo points collected.");
+  message("missionMsg","Demo points collected.");
+ }catch(error){message("claimMsg",error.message,true);message("missionMsg",error.message,true);}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+document.getElementById("claim").addEventListener("click",claim);
+document.getElementById("missionClaim").addEventListener("click",claim);
+document.getElementById("copy").addEventListener("click",async()=>{
+ const field=document.getElementById("invite");
+ if(!field.value || field.value==="Loading…"){showError(new Error("Invite link is not ready yet."));return;}
+ try{await navigator.clipboard.writeText(field.value);message("status","Invite link copied.");}
+ catch(e){field.select();document.execCommand("copy");message("status","Select and copy the invite link.");}
+});
+document.querySelectorAll(".tabs button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b===button));
+  document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===button.dataset.tab));
+ });
+});
+load();
+</script>
+</body>
+</html>
